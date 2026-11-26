@@ -23,6 +23,7 @@ list its `[[internal links]]`.
 - [Install](#install)
 - [Configure an MCP client](#configure-an-mcp-client)
 - [Examples](#examples)
+- [Agent skill](#agent-skill)
 - [Tests and CI](#tests-and-ci)
 - [Known limitations](#known-limitations)
 - [Layout](#layout)
@@ -33,7 +34,8 @@ list its `[[internal links]]`.
 ## Quick start
 
 ```bash
-pip install .                                   # or: pip install obsidian-vault-mcp from PyPI
+pip install .          # from a clone of this repository
+# or: pip install git+https://github.com/TOMO0904/obsidian-vault-mcp
 export OBSIDIAN_VAULT_PATH="/path/to/your/Obsidian Vault"
 # Windows: set OBSIDIAN_VAULT_PATH=C:\Users\you\Documents\Obsidian Vault
 ```
@@ -78,6 +80,9 @@ python -m venv .venv
 Or install the package directly: `pip install .` (provides the
 `obsidian-vault-mcp` command). Requires Python 3.10+.
 
+> **Note:** the PyPI package named `obsidian-vault-mcp` is an unrelated project
+> by another author. Install this server from this repository as shown above.
+
 ## Configure an MCP client
 
 Point your client at the server and set the vault path via the
@@ -108,6 +113,16 @@ obsidian-vault-mcp --vault "C:/Users/you/Documents/Obsidian Vault"
 
 - [examples/mcp_client_config.example.json](examples/mcp_client_config.example.json) —
   MCP client `mcpServers` template (env-var based; no secrets in the file).
+
+## Agent skill
+
+[`skill/`](skill/) is a ready-to-use agent skill (`SKILL.md`) for this server. It
+tells an AI agent when to use the tools and how to search, read and follow
+links well (catalog first, short literal keywords, cite note paths), and covers
+privacy rules and error handling. It ships a self-contained single-file copy
+of the server (`skill/scripts/obsidian_vault_mcp_server.py`) plus setup notes
+for Claude Code, Claude Desktop, Cursor, VS Code / GitHub Copilot, Codex CLI
+and Gemini CLI in `skill/references/setup.md`.
 
 ## Tests and CI
 
@@ -140,6 +155,7 @@ every push/PR across Python 3.10-3.13 (see the CI badge above).
 obsidian-vault-mcp/
 ├── .github/workflows/test.yml      # CI (pytest on Python 3.10-3.13)
 ├── examples/                       # sample MCP client config (no secrets)
+├── skill/                          # agent skill: SKILL.md, references/, single-file server
 ├── src/obsidian_vault_mcp/
 │   ├── vault.py     # read-only vault access (stdlib only, unit-testable)
 │   └── server.py    # MCP (FastMCP) stdio server exposing the tools

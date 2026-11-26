@@ -21,6 +21,7 @@
 - [インストール](#インストール)
 - [MCPクライアント設定](#mcpクライアント設定)
 - [サンプル](#サンプル)
+- [エージェント用スキル](#エージェント用スキル)
 - [テストとCI](#テストとci)
 - [既知の制限](#既知の制限)
 - [構成](#構成)
@@ -31,7 +32,8 @@
 ## クイックスタート
 
 ```bash
-pip install .                                   # またはPyPIから: pip install obsidian-vault-mcp
+pip install .          # このリポジトリをクローンした場合
+# または: pip install git+https://github.com/TOMO0904/obsidian-vault-mcp
 export OBSIDIAN_VAULT_PATH="/path/to/your/Obsidian Vault"
 # Windows: set OBSIDIAN_VAULT_PATH=C:\Users\you\Documents\Obsidian Vault
 ```
@@ -75,6 +77,9 @@ python -m venv .venv
 
 またはパッケージとして直接: `pip install .`（`obsidian-vault-mcp` コマンドが入ります）。Python 3.10以上が必要です。
 
+> **注意:** PyPI上の `obsidian-vault-mcp` は別の作者による無関係なパッケージです。
+> このサーバーは上記のとおりこのリポジトリからインストールしてください。
+
 ## MCPクライアント設定
 
 Vaultのパスは環境変数 `OBSIDIAN_VAULT_PATH` か `--vault PATH` で指定します。
@@ -105,6 +110,14 @@ obsidian-vault-mcp --vault "C:/Users/you/Documents/Obsidian Vault"
 - [examples/mcp_client_config.example.json](examples/mcp_client_config.example.json) —
   MCPクライアントの `mcpServers` 設定テンプレート（環境変数ベース。秘密情報は含みません）。
 
+## エージェント用スキル
+
+[`skill/`](skill/) は、このサーバー用のエージェントスキル（`SKILL.md`）です。AIエージェントに、
+いつツールを使うか、どう検索・読み込み・リンク追跡をするか（索引を先に検索、短いキーワードで完全一致検索、
+根拠のノートパスを明示）を指示し、プライバシーの注意とエラー対処も含みます。単一ファイル版のサーバー
+（`skill/scripts/obsidian_vault_mcp_server.py`）と、Claude Code・Claude Desktop・Cursor・
+VS Code / GitHub Copilot・Codex CLI・Gemini CLI 向けの設定手順（`skill/references/setup.md`、英語）を同梱しています。
+
 ## テストとCI
 
 ```bash
@@ -132,6 +145,7 @@ GitHub Actionsが push/PR ごとに Python 3.10〜3.13 で同じテストを実�
 obsidian-vault-mcp/
 ├── .github/workflows/test.yml      # CI（Python 3.10〜3.13でpytest）
 ├── examples/                       # MCPクライアント設定のサンプル（秘密情報なし）
+├── skill/                          # エージェント用スキル（SKILL.md・references/・単一ファイル版サーバー）
 ├── src/obsidian_vault_mcp/
 │   ├── vault.py     # 読み取り専用のVaultアクセス（標準ライブラリのみ・単体テスト可能）
 │   └── server.py    # MCP（FastMCP）stdioサーバー

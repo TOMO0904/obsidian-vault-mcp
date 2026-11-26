@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-11-27
+
+### Added
+
+- `skill/`: agent skill for this server (`SKILL.md`, `references/` with setup,
+  tool reference and catalog format, and a self-contained single-file server in
+  `skill/scripts/`). Server behaviour unchanged.
+
+### Fixed
+
+- README (EN/JA): removed the incorrect "install from PyPI" line. The PyPI
+  package `obsidian-vault-mcp` is an unrelated project; install from this
+  repository (`pip install .` or `pip install git+https://github.com/TOMO0904/obsidian-vault-mcp`).
+
 ## [1.1.0] - 2026-11-27
 
 ### Added
