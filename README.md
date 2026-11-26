@@ -1,16 +1,60 @@
 # obsidian-vault-mcp
 
+[![CI](https://github.com/TOMO0904/obsidian-vault-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/TOMO0904/obsidian-vault-mcp/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+
 A small, **read-only** [MCP](https://modelcontextprotocol.io/) server that lets any
 MCP-compatible chat AI (Claude Desktop, OpenMausBot, etc.) read your
 [Obsidian](https://obsidian.md/) vault: search notes, fetch a note's content, and
 list its `[[internal links]]`.
 
-- Japanese README: [README.ja.md](README.ja.md)
+- 日本語: [README.ja.md](README.ja.md)
 - Read-only by design: the server never writes to or deletes from the vault.
 - Local-first: vault content goes only to the MCP client that asked. Nothing is
   sent anywhere else.
 - Respects the vault's own `AGENTS.md` rule: `90_System/Indexes/catalog.jsonl`
   is searched **before** broad note reads.
+
+## Table of contents
+
+- [Quick start](#quick-start)
+- [Tools](#tools)
+- [Install](#install)
+- [Configure an MCP client](#configure-an-mcp-client)
+- [Examples](#examples)
+- [Tests and CI](#tests-and-ci)
+- [Known limitations](#known-limitations)
+- [Layout](#layout)
+- [Security notes](#security-notes)
+- [License](#license)
+- [Changelog](#changelog)
+
+## Quick start
+
+```bash
+pip install .                                   # or: pip install obsidian-vault-mcp from PyPI
+export OBSIDIAN_VAULT_PATH="/path/to/your/Obsidian Vault"
+# Windows: set OBSIDIAN_VAULT_PATH=C:\Users\you\Documents\Obsidian Vault
+```
+
+Register the server in your MCP client (template:
+[examples/mcp_client_config.example.json](examples/mcp_client_config.example.json)):
+
+```json
+{
+  "mcpServers": {
+    "obsidian-vault": {
+      "command": "obsidian-vault-mcp",
+      "args": [],
+      "env": { "OBSIDIAN_VAULT_PATH": "/path/to/your/Obsidian Vault" }
+    }
+  }
+}
+```
+
+Then just ask the AI, e.g. "search my vault for X" — the catalog index is
+searched first, per the vault's AGENTS.md.
 
 ## Tools
 
@@ -32,14 +76,15 @@ python -m venv .venv
 ```
 
 Or install the package directly: `pip install .` (provides the
-`obsidian-vault-mcp` command).
+`obsidian-vault-mcp` command). Requires Python 3.10+.
 
 ## Configure an MCP client
 
 Point your client at the server and set the vault path via the
 `OBSIDIAN_VAULT_PATH` environment variable (or pass `--vault PATH`).
 
-Example (Claude Desktop style `mcpServers` config):
+Example (Claude Desktop style `mcpServers` config) — a ready-to-edit copy lives
+in [examples/mcp_client_config.example.json](examples/mcp_client_config.example.json):
 
 ```json
 {
@@ -59,37 +104,66 @@ Run standalone for a manual smoke test (stdio, JSON-RPC):
 obsidian-vault-mcp --vault "C:/Users/you/Documents/Obsidian Vault"
 ```
 
-## Tests
+## Examples
+
+- [examples/mcp_client_config.example.json](examples/mcp_client_config.example.json) —
+  MCP client `mcpServers` template (env-var based; no secrets in the file).
+
+## Tests and CI
 
 ```bash
+pip install .[dev]
 python -m pytest -q
 ```
 
 Covers the vault layer (catalog-first search, path-escape rejection, link
 extraction) and an end-to-end stdio MCP handshake (`initialize`, `tools/list`,
-`tools/call`) against a temporary vault.
+`tools/call`) against a temporary vault. GitHub Actions runs the same suite on
+every push/PR across Python 3.10-3.13 (see the CI badge above).
+
+## Known limitations
+
+- Automated tests cover the vault layer and the stdio JSON-RPC handshake.
+  Connecting from a real desktop MCP client and long-running sessions have
+  **not** been verified yet.
+- If `90_System/Indexes/catalog.jsonl` does not exist, catalog search returns an
+  empty list; full note search still works.
+- `get_note` truncates content at 20,000 characters by default (override with
+  `max_chars`).
+- Hidden folders/files (names starting with `.`) are skipped when listing and
+  searching notes.
+- Read-only by design: there are no write tools at all.
 
 ## Layout
 
 ```
 obsidian-vault-mcp/
-├── pyproject.toml
-├── requirements.txt / requirements-dev.txt
+├── .github/workflows/test.yml      # CI (pytest on Python 3.10-3.13)
+├── examples/                       # sample MCP client config (no secrets)
 ├── src/obsidian_vault_mcp/
 │   ├── vault.py     # read-only vault access (stdlib only, unit-testable)
 │   └── server.py    # MCP (FastMCP) stdio server exposing the tools
-└── tests/
-    ├── test_vault.py        # unit tests
-    └── test_server_stdio.py # end-to-end MCP-over-stdio smoke test
+├── tests/
+│   ├── test_vault.py        # unit tests
+│   ├── test_vault_paths.py  # path-traversal rejection tests
+│   └── test_server_stdio.py # end-to-end MCP-over-stdio smoke test
+├── LICENSE  CHANGELOG.md  pyproject.toml
+├── README.md  README.ja.md
+└── requirements.txt / requirements-dev.txt
 ```
 
 ## Security notes
 
 - Read-only: no tool can create, modify, or delete vault files.
-- Path traversal guard: any path resolving outside the vault is rejected.
+- Path traversal guard: any path resolving outside the vault (including via
+  `..`, absolute paths, or symlinks) is rejected.
 - No secrets are read, logged, or sent; the server only reads local files and
   answers the connected MCP client.
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).

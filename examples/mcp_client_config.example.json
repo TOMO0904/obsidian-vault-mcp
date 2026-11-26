@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "obsidian-vault": {
+      "command": "obsidian-vault-mcp",
+      "args": [],
+      "env": {
+        "OBSIDIAN_VAULT_PATH": "/ABSOLUTE/PATH/TO/YOUR/Obsidian Vault"
+      }
+    }
+  }
+}

@@ -1,15 +1,21 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "obsidian-vault-mcp"
-version = "0.1.0"
+version = "1.1.0"
 description = "Read-only MCP server for an Obsidian vault: catalog-first search, note fetch, internal links"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
+authors = [{ name = "TOMO0904" }]
+keywords = ["mcp", "model-context-protocol", "obsidian", "vault", "read-only"]
 dependencies = ["mcp>=1.8.0,<2"]
+
+[project.urls]
+Repository = "https://github.com/TOMO0904/obsidian-vault-mcp"
+Changelog = "https://github.com/TOMO0904/obsidian-vault-mcp/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

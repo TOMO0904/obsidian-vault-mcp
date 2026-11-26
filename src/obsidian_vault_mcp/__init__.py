@@ -2,5 +2,5 @@
 
 from .vault import VaultError, VaultReader
 
-__version__ = "0.1.0"
+__version__ = "1.1.0"
 __all__ = ["VaultError", "VaultReader", "__version__"]
